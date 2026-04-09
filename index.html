@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Jardín Eterno para Rosmery</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #010003;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: 'Georgia', serif;
+    }
+
+    #scene {
+      width: 100%;
+      max-width: 900px;
+      height: 650px;
+      background: radial-gradient(circle at 50% 35%, #1a0030 0%, #030008 70%);
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      box-shadow: 0 15px 50px rgba(0,0,0,0.9);
+    }
+
+    /* --- OVERLAY DE INICIO --- */
+    #overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: #000; z-index: 200; display: flex; align-items: center; justify-content: center;
+    }
+    #start-btn {
+      padding: 20px 40px; font-size: 20px; background: none; color: #ffea85;
+      border: 2px solid #ffea85; border-radius: 50px; cursor: pointer;
+      box-shadow: 0 0 20px rgba(255, 234, 133, 0.4);
+    }
+
+    /* --- ESTRELLAS --- */
+    #stars .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle 3s infinite alternate;
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.2; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* --- PASTO --- */
+    .ground-container {
+      position: absolute; bottom: 0; width: 100%; height: 90px; z-index: 15; 
+    }
+    .ground-base {
+      position: absolute; bottom: 0; width: 100%; height: 35px;
+      background: linear-gradient(to bottom, #0a1400, #030600);
+    }
+    .blade {
+      position: absolute; bottom: 30px;
+      background: linear-gradient(to top, #0d1a00, #408c00);
+      border-radius: 50% 50% 0 0;
+      transform-origin: bottom center;
+    }
+
+    /* --- LETRAS SINCRONIZADAS --- */
+    .lyrics {
+      position: absolute;
+      top: 35%;
+      width: 220px;
+      font-size: 18px;
+      color: #ffea85;
+      opacity: 0;
+      transition: 0.5s;
+      z-index: 30;
+      font-weight: bold;
+      text-shadow: 0 0 10px rgba(255, 234, 133, 0.8);
+      text-transform: uppercase;
+    }
+    #lyrics-left { left: 5%; text-align: right; }
+    #lyrics-right { right: 5%; text-align: left; }
+    .lyrics.show { opacity: 1; transform: translateY(-10px); }
+
+    /* --- CORAZÓN --- */
+    #heart-anchor {
+      position: absolute; left: 50%; top: 30%; 
+      transform: translate(-50%, -50%) scale(0);
+      transition: transform 1.8s cubic-bezier(0.17, 0.89, 0.32, 1.49);
+      z-index: 20;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #heart-anchor.visible { transform: translate(-50%, -50%) scale(1.1); } 
+
+    .heart-gem {
+      position: relative; width: 170px; height: 155px;
+      background: #bf0030;
+      clip-path: path("M85 145 C85 145 12 98 12 51 C12 28 31 12 51 17 C62 20 74 30 85 43 C96 30 108 20 119 17 C139 12 158 28 158 51 C158 98 85 145 85 145 Z");
+      animation: pulse 1.5s infinite ease-in-out;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: inset 0 0 40px #3d000e, 0 0 30px rgba(255,26,83,0.6);
+    }
+
+    .heart-frame {
+      position: absolute; top: -8px; left: -8px; right: -8px; bottom: -8px;
+      background: linear-gradient(135deg, #a68116 0%, #ffea85 45%, #7a6010 100%);
+      clip-path: path("M93 158 C93 158 12 107 12 55 C12 30 33 13 55 19 C68 22 81 33 93 48 C105 33 118 22 131 19 C153 13 174 30 174 55 C174 107 93 158 93 158 Z");
+      z-index: -1;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); filter: brightness(1); }
+      50% { transform: scale(1.05); filter: brightness(1.3) drop-shadow(0 0 40px rgba(255,26,83,0.8)); }
+    }
+
+    #rosmery-text {
+      text-align: center; font-size: 16px; font-weight: bold;
+      background: linear-gradient(to bottom, #fff3b0, #ffea85, #d4af37);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      z-index: 25;
+    }
+
+    /* --- TULIPANES --- */
+    .tulip-wrap {
+      position: absolute; bottom: 55px; display: flex; flex-direction: column-reverse; align-items: center; z-index: 5; 
+      animation: gentleSway 4s infinite ease-in-out;
+    }
+    @keyframes gentleSway {
+      0%, 100% { transform: rotate(-1.5deg); }
+      50% { transform: rotate(1.5deg); }
+    }
+
+    .tulip-stem {
+      width: 4px; background: linear-gradient(to right, #244d00, #408c00, #244d00);
+      height: 0; transition: height 3s ease-in-out;
+    }
+    .tulip-head {
+      position: absolute; bottom: 100%; width: 34px; height: 46px;
+      opacity: 0; transform: scale(0.6); transition: 1.5s all ease-out;
+    }
+
+    .t-petal {
+      position: absolute; bottom: 0; left: 50%; width: 19px; height: 40px; margin-left: -9.5px;
+      border-radius: 50% 50% 30% 30%; transform-origin: bottom center; transition: transform 1.2s ease;
+      animation: petalGlow 2s infinite alternate ease-in-out;
+    }
+
+    @keyframes petalGlow {
+      0% { filter: brightness(1) drop-shadow(0 0 2px rgba(255,255,255,0.2)); }
+      100% { filter: brightness(1.4) drop-shadow(0 0 10px var(--p-color)); }
+    }
+
+    .particle {
+      position: absolute; border-radius: 50%; pointer-events: none;
+      animation: chaoticMove 10s infinite linear;
+    }
+
+    @keyframes chaoticMove {
+      0% { transform: translate(0, 0); opacity: 0; }
+      50% { opacity: 0.8; }
+      100% { transform: translate(100px, -400px); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="overlay">
+    <button id="start-btn">❤️ PRESIONA AQUÍ ❤️</button>
+  </div>
+
+  <div id="scene">
+    <div id="stars"></div>
+    <div id="particles-layer"></div>
+    
+    <div id="lyrics-left" class="lyrics"></div>
+    <div id="lyrics-right" class="lyrics"></div>
+
+    <div id="heart-anchor">
+      <div class="heart-gem">
+        <div id="rosmery-text">rosmery<br>te amo</div>
+      </div>
+      <div class="heart-frame"></div>
+    </div>
+
+    <div class="ground-container" id="grass">
+      <div class="ground-base"></div>
+    </div>
+  </div>
+
+  <audio id="bg-music" src="202604091631.mp3"></audio>
+
+  <script>
+    const music = document.getElementById("bg-music");
+    const heart = document.getElementById("heart-anchor");
+    const leftLyrics = document.getElementById("lyrics-left");
+    const rightLyrics = document.getElementById("lyrics-right");
+    const overlay = document.getElementById("overlay");
+    const startBtn = document.getElementById("start-btn");
+
+    function rand(a, b) { return a + Math.random() * (b - a); }
+
+    // Generar Estrellas
+    for(let i=0; i<100; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      s.style.cssText = `width:2px;height:2px;left:${rand(0,100)}%;top:${rand(0,65)}%;animation-delay:${rand(0,5)}s;`;
+      document.getElementById('stars').appendChild(s);
+    }
+
+    // Generar Pasto
+    for(let i=0; i<200; i++) {
+      const b = document.createElement('div');
+      b.className = 'blade';
+      b.style.cssText = `width:${rand(2,3.5)}px;height:${rand(15,40)}px;left:${rand(0,100)}%;bottom:${rand(30,40)}px;transform:rotate(${rand(-18,18)}deg);`;
+      document.getElementById('grass').appendChild(b);
+    }
+
+    const flowers = [
+      { x:'15%', h:135, delay:0, colors:['#d90036','#ff3366','#73001d'], glow: '#ff003c' },
+      { x:'32%', h:165, delay:800, colors:['#8c00e6','#cc66ff','#3e0066'], glow: '#b300ff' },
+      { x:'50%', h:200, delay:1600, colors:['#f20051','#ff4d88','#990033'], glow: '#ff004c' },
+      { x:'68%', h:165, delay:2400, colors:['#8c00e6','#cc66ff','#3e0066'], glow: '#b300ff' },
+      { x:'85%', h:135, delay:3200, colors:['#d90036','#ff3366','#73001d'], glow: '#ff003c' }
+    ];
+
+    function createTulip(data) {
+      const wrap = document.createElement('div');
+      wrap.className = 'tulip-wrap';
+      wrap.style.left = data.x;
+      wrap.style.animationDelay = rand(0, 2) + "s";
+
+      const stem = document.createElement('div');
+      stem.className = 'tulip-stem';
+      const head = document.createElement('div');
+      head.className = 'tulip-head';
+      
+      const angles = [-25, -12, 0, 12, 25];
+      angles.forEach((ang, i) => {
+        const p = document.createElement('div');
+        p.className = 't-petal';
+        p.style.background = data.colors[i % 3];
+        p.style.setProperty('--p-color', data.glow);
+        p.style.zIndex = i === 2 ? 5 : 3;
+        p.style.animationDelay = rand(0, 1) + "s";
+        head.appendChild(p);
+        setTimeout(() => { p.style.transform = `rotate(${ang}deg)`; }, 3000);
+      });
+
+      wrap.append(head, stem);
+      document.getElementById('scene').appendChild(wrap);
+      setTimeout(() => {
+        stem.style.height = data.h + 'px';
+        setTimeout(() => { head.style.opacity = '1'; head.style.transform = 'scale(1)'; }, 2000);
+      }, 100);
+    }
+
+    const lyrics = [
+      {t:2, l:"Te encontré sin buscar", r:""},
+      {t:5, l:"", r:"y ahora no quiero soltarte"},
+      {t:8, l:"Eres todo lo que soñé", r:""},
+      {t:11, l:"", r:"sin imaginarlo"},
+      {t:14, l:"Si esto es un sueño", r:""},
+      {t:17, l:"", r:"no me despiertes"},
+      {t:20, l:"Contigo todo", r:""},
+      {t:23, l:"", r:"se siente real"},
+      {t:26, l:"Te amo más", r:""},
+      {t:29, l:"", r:"de lo que puedo decir"}
+    ];
+
+    let lyricIdx = 0;
+
+    music.addEventListener("timeupdate", () => {
+      if (lyricIdx < lyrics.length && music.currentTime >= lyrics[lyricIdx].t) {
+        if (lyrics[lyricIdx].l) {
+          leftLyrics.textContent = lyrics[lyricIdx].l;
+          leftLyrics.classList.add("show");
+          rightLyrics.classList.remove("show");
+        } else {
+          rightLyrics.textContent = lyrics[lyricIdx].r;
+          rightLyrics.classList.add("show");
+          leftLyrics.classList.remove("show");
+        }
+        lyricIdx++;
+      }
+    });
+
+    startBtn.onclick = () => {
+      overlay.style.display = "none";
+      
+      // 1. Inicia el crecimiento del jardín inmediatamente
+      flowers.forEach(f => setTimeout(() => createTulip(f), f.delay));
+      
+      // 2. Muestra el corazón ANTES de la música (a los 7 segundos aprox)
+      setTimeout(() => {
+        heart.classList.add("visible");
+        // Partículas doradas
+        for(let i=0; i<30; i++) {
+          setTimeout(() => {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.style.cssText = `width:4px;height:4px;background:#ffea85;left:${rand(10,90)}%;top:80%;box-shadow:0 0 10px white;`;
+            document.getElementById('particles-layer').appendChild(p);
+          }, i * 300);
+        }
+      }, 7000);
+
+      // 3. Inicia la música y las letras después de la animación del corazón (a los 8.5 segundos)
+      setTimeout(() => {
+        music.play();
+      }, 8500);
+    };
+  </script>
+</body>
+</html>
